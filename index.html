@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Szafa z płytami</title>
+<meta name="claude:search" content="Kolekcja albumów muzycznych w stylu vintage wycinanki. Można dodawać płyty z okładkami, odhaczać przesłuchane utwory, patrzeć na kręcący się winyl i przeglądać półki. Dziennik słuchania z gramofonem.">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#b99a6b;--paper:#efe3c6;--ink:#2b211b;--red:#b23a2b;--teal:#1f6466;--mustard:#dda526;--wood:#6b4226;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#2c241d;--paper:#d9cbab;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#2c241d;--paper:#d9cbab;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) radial-gradient(#0002 1px,transparent 1.5px) 0 0/7px 7px;color:var(--ink);font:16px "Courier Prime",monospace}
+main{max-width:640px;margin:auto;padding:16px}
+h1,h2{font-family:"Alfa Slab One",serif;font-weight:400;margin:0}
+h1{font-size:2rem;display:flex;flex-wrap:wrap;gap:3px;margin:6px 0 22px}
+h1 span{background:var(--paper);padding:0 6px;transform:rotate(-4deg);box-shadow:2px 3px 0 #0004}
+h1 span:nth-child(3n){background:var(--red);color:var(--paper);transform:rotate(3deg)}
+h1 span:nth-child(4n){background:var(--mustard);transform:rotate(1deg)}
+h1 i{width:100%}
+.scrap{background:var(--paper);padding:20px 16px;margin-bottom:22px;position:relative;filter:drop-shadow(3px 5px 0 #0004)}
+.scrap{clip-path:polygon(0 2%,12% 0,30% 1.5%,55% 0,78% 1.8%,100% 0,99% 40%,100% 99%,80% 98%,62% 100%,35% 98.5%,14% 100%,0 98%,1% 55%);filter:none}
+button,.btn{font:700 15px "Courier Prime",monospace;background:var(--ink);color:var(--paper);border:0;padding:10px 14px;cursor:pointer;text-decoration:none;display:inline-block;transform:rotate(-1deg)}
+button.alt{background:var(--teal)}button.warn{background:var(--red)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.bar{height:20px;border:2px solid var(--ink);margin:6px 0 18px}
+.bar div{height:100%;background:repeating-linear-gradient(45deg,var(--red) 0 8px,var(--mustard) 8px 16px);transition:width .4s}
+.stage{position:relative;aspect-ratio:1.45;margin-bottom:12px}
+.sleeve{position:absolute;left:0;top:0;width:69%;aspect-ratio:1;z-index:2;background:var(--teal) center/cover;box-shadow:5px 5px 0 #0005;border:6px solid #fbf4df;color:#fbf4df;display:flex;align-items:flex-end;padding:8px;font-family:"Alfa Slab One";overflow:hidden}
+.vinyl{position:absolute;right:0;top:2%;width:66%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(#111 0 3px,#2a2a2a 4px 5px);animation:spin 3s linear infinite paused}
+.vinyl::after{content:"";position:absolute;inset:33%;border-radius:50%;background:radial-gradient(var(--paper) 0 7%,#0000 8%),conic-gradient(var(--red) 0 50%,var(--mustard) 0)}
+.play .vinyl{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.vinyl{animation:none}}
+.tracks{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:8px 0 16px}
+.tracks button{background:none;color:var(--ink);border:2px dashed var(--ink);padding:10px 0}
+.tracks button.on{background:var(--ink);color:var(--paper);border-style:solid}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.shelf{display:flex;gap:10px;overflow-x:auto;padding:12px 10px 0;border-bottom:14px solid var(--wood);background:#0003;margin:8px 0 20px;min-height:128px}
+.shelf button{flex:0 0 105px;height:112px;padding:5px;background:var(--teal) center/cover;border:4px solid #fbf4df;align-self:flex-end;font-size:12px;overflow:hidden}
+.shelf button span{background:var(--ink);display:block}
+.shelf p{color:var(--paper);margin:auto}
+label{display:block;margin:10px 0;font-weight:700}
+input{width:100%;font:16px "Courier Prime",monospace;padding:8px;border:0;border-bottom:2px solid var(--ink);background:#fff8;color:var(--ink)}
+#deck{position:fixed;inset:0;z-index:20;background:var(--paper);padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;justify-content:space-between;text-align:center;overflow:auto}
+#deck[hidden]{display:none}
+.stage2 .vinyl{position:relative;width:min(85vw,50vh);margin:auto;top:0}
+#seek{accent-color:var(--red);margin-bottom:12px}
+</style></head><body><div id="deck" hidden><button id="close">Wróć do szafy</button><h2 id="dt"></h2><p id="ds"></p>
+<div class="stage2"><div class="vinyl"></div></div>
+<div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Pozycja w utworze"><div class="row" style="justify-content:center"><button id="prev">Poprzedni</button><button class="warn" id="pp">Graj</button><button id="next">Następny</button></div></div></div><main>
+<h1 aria-label="Szafa z płytami"><span>S</span><span>z</span><span>a</span><span>f</span><span>a</span><i></i><span>z</span><i></i><span>p</span><span>ł</span><span>y</span><span>t</span><span>a</span><span>m</span><span>i</span></h1>
+<section class="scrap" id="player"></section>
+<div class="row" style="margin-bottom:22px"><button class="warn" id="addBtn">Dodaj płytę</button><button class="alt" id="rand">Wylosuj coś nowego</button></div>
+<form class="scrap" id="form" hidden>
+<label>Tytuł albumu<input id="t" required maxlength="100"></label>
+<label>Artysta<input id="a" required maxlength="100"></label>
+<label>Liczba utworów<input id="n" type="number" min="1" max="100" required></label>
+<label>Link ze Spotify lub SoundCloud<input id="l" type="url" placeholder="https://"></label>
+<label>Okładka (zrzut ekranu lub zdjęcie)<input id="c" type="file" accept="image/*"></label>
+<button id="save">Wstaw do szafy</button></form>
+<section class="scrap"><h2>Spotify</h2>
+<div id="setup"><label>Client ID z panelu Spotify<input id="cid"></label><p>Redirect URI do wklejenia w panelu:<br><b id="uri" style="word-break:break-all"></b></p><button class="alt" id="login">Połącz ze Spotify</button></div>
+<div id="logged" hidden><label>Szukaj albumu<input id="q" type="search"></label><div class="row"><button id="find">Szukaj</button><button class="alt" id="sync">Sprawdź, czego słuchałem</button></div><div id="res"></div></div></section>
+<div id="shelves"></div>
+<p class="scrap" id="status">Otwieram szafę…</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let albums=[],cur=null,playing=false,col=null,assets=null,ready=false;
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+const pct=a=>Math.round(a.done.length/a.n*100);
+const art=(e,a)=>{if(a.cover)e.style.backgroundImage=`url("${encodeURI(a.cover)}")`};
+const say=m=>{$('status').textContent=m;$('status').hidden=!m};
+function local(){try{return JSON.parse(localStorage.getItem('plyty'))||[]}catch(e){return[]}}
+async function persist(a,remove){
+ try{
+  if(col){remove?await col.doc(a.id).delete():await col.doc(a.id).set(a)}
+  else localStorage.setItem('plyty',JSON.stringify(albums));
+ }catch(e){say('Nie udało się zapisać. Sprawdź połączenie i spróbuj jeszcze raz.')}
+}
+function render(){
+ const p=$('player'),a=albums.find(x=>x.id===cur)||albums[0];
+ p.textContent='';
+ if(!a){p.append(el('h2','','Gramofon czeka'),el('p','','Dodaj pierwszy album, który chcesz poznać od początku do końca.'))}
+ else{
+  cur=a.id;
+  const bar=el('div','bar'),fill=el('div');fill.style.width=pct(a)+'%';bar.append(fill);
+  const stage=el('div','stage'+(playing?' play':'')),s=el('div','sleeve',a.cover?'':a.t);art(s,a);stage.append(el('div','vinyl'),s);
+  const tr=el('div','tracks');
+  for(let i=1;i<=a.n;i++){const b=el('button',a.done.includes(i)?'on':'',String(i));b.setAttribute('aria-pressed',a.done.includes(i));
+   b.onclick=()=>{a.done=a.done.includes(i)?a.done.filter(x=>x!==i):[...a.done,i];render();persist(a)};tr.append(b)}
+  const row=el('div','row'),spin=el('button','',playing?'Zatrzymaj płytę':'Zakręć płytą');
+  spin.onclick=()=>{playing=!playing;render()};row.append(spin);
+  if(/^https:\/\//.test(a.l)){const k=el('a','btn','Posłuchaj');k.href=a.l;k.target='_blank';k.rel='noopener';k.onclick=()=>{playing=true;render()};row.append(k)}
+  if(a.sp){const go=el('button','alt','Włącz album');go.onclick=()=>playAlbum(a);row.append(go)}
+  const del=el('button','warn','Usuń płytę');
+  del.onclick=()=>{if(del.dataset.sure){albums=albums.filter(x=>x!==a);cur=null;render();persist(a,true)}else{del.dataset.sure=1;del.textContent='Na pewno usunąć?'}};
+  row.append(del);
+  p.append(el('div','',`Przesłuchane ${pct(a)}%`),bar,stage,el('h2','',a.t),el('div','',a.artist),el('p','','Odhacz utwory, które już znasz:'),tr,row);
+ }
+ const sh=$('shelves');sh.textContent='';
+ [['W trakcie',x=>x.done.length&&x.done.length<x.n],['Przesłuchane',x=>x.done.length>=x.n],['Czekają na igłę',x=>!x.done.length]].forEach(([name,f])=>{
+  const box=el('div','shelf'),list=albums.filter(f);
+  list.forEach(x=>{const b=el('button');b.append(el('span','',`${x.t} ${pct(x)}%`));art(b,x);b.onclick=()=>{cur=x.id;playing=false;render();scrollTo({top:0,behavior:'smooth'})};box.append(b)});
+  if(!list.length)box.append(el('p','','Pusta półka'));
+  const h=el('h2','scrap',name);h.style.cssText='display:inline-block;margin:0;padding:8px 14px;font-size:1.1rem';sh.append(h,box);
+ });
+}
+$('addBtn').onclick=()=>{$('form').hidden=!$('form').hidden};
+$('rand').onclick=()=>{const w=albums.filter(x=>!x.done.length);if(!w.length)return say('Na półce „Czekają na igłę” nic nie ma. Dodaj album spoza swojej pętli.');say('');cur=w[Math.random()*w.length|0].id;playing=false;render();scrollTo(0,0)};
+async function cover(file){
+ const img=await createImageBitmap(file),c=el('canvas'),m=Math.min(img.width,img.height),size=assets?600:240;
+ c.width=c.height=size;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,size,size);
+ if(!assets)return c.toDataURL('image/jpeg',.7);
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+ return (await assets.upload(blob)).url;
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault();if(!ready)return say('Jeszcze otwieram szafę, spróbuj za chwilę.');
+ $('save').disabled=true;
+ let img='';
+ try{const f=$('c').files[0];if(f&&(assets||!col))img=await cover(f);say('')}catch(x){say('Okładka się nie wgrała. Płytę dodałem bez niej.')}
+ const a={id:'p'+Date.now(),t:$('t').value,artist:$('a').value,n:Math.min(100,Math.max(1,+$('n').value|0)),l:$('l').value,cover:img,done:[]};
+ albums.unshift(a);cur=a.id;$('form').reset();$('form').hidden=true;$('save').disabled=false;render();persist(a);
+};
+(async()=>{
+ try{
+  if(window.claude){
+   const [db,user,as]=await Promise.all(['db','user','assets'].map(n=>claude.use(n)));
+   if(db&&user){col=db.collection('data/users/'+await user.id());assets=as}
+  }
+  if(col){col.onSnapshot(s=>{albums=s.docs.map(d=>({...d.data()})).sort((a,b)=>b.id.localeCompare(a.id));ready=true;say('');render()},()=>say('Nie mogę wczytać szafy. Odśwież stronę.'))}
+  else{albums=local();ready=true;say('Zapis tylko na tym urządzeniu.');render()}
+ }catch(e){say('Nie mogę otworzyć szafy. Odśwież stronę.')}
+})();
+render();
+
+const URI=location.origin+location.pathname,get=k=>localStorage.getItem(k),put=(k,v)=>localStorage.setItem(k,v);
+$('uri').textContent=URI;$('cid').value=get('cid')||'';
+const logged=()=>{const on=!!get('rt')&&!!get('v2');$('setup').hidden=on;$('logged').hidden=!on};
+const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+$('login').onclick=async()=>{
+ const id=$('cid').value.trim();if(!id)return say('Wklej najpierw Client ID.');
+ const v=b64(crypto.getRandomValues(new Uint8Array(48)));put('cid',id);put('ver',v);
+ const c=b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));
+ location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:URI,scope:'user-read-recently-played user-modify-playback-state streaming user-read-email user-read-private',code_challenge_method:'S256',code_challenge:c});
+};
+async function token(extra){
+ const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:get('cid'),...extra})});
+ const j=await r.json();
+ if(!r.ok){if(j.error==='invalid_grant'){localStorage.removeItem('rt');logged()}throw Error('token')}
+ if(j.refresh_token)put('rt',j.refresh_token);if(extra.code)put('v2','1');return j.access_token;
+}
+async function api(path){
+ const t=await access();
+ const r=await fetch('https://api.spotify.com/v1/'+path,{headers:{Authorization:'Bearer '+t}});
+ if(!r.ok)throw Error(r.status);return r.json();
+}
+const fail=()=>say('Spotify nie odpowiedział. Spróbuj ponownie albo połącz konto od nowa.');
+async function add(x){
+ if(albums.some(a=>a.sp===x.id))return say('Ten album już masz w szafie.');
+ let ids=[],off=0,page;
+ do{page=await api(`albums/${x.id}/tracks?limit=50&offset=${off}`);ids.push(...page.items.map(t=>t.id));off+=50}while(page.next);
+ const a={id:'p'+Date.now(),sp:x.id,ids,t:x.name,artist:x.artists.map(y=>y.name).join(', '),n:ids.length,l:x.external_urls.spotify,cover:x.images[0]?.url||'',done:[]};
+ albums.unshift(a);cur=a.id;say('');render();persist(a);scrollTo(0,0);
+}
+$('find').onclick=async()=>{
+ const q=$('q').value.trim();if(!q)return;
+ try{const j=await api('search?'+new URLSearchParams({q,type:'album',limit:8}));
+  $('res').textContent='';
+  j.albums.items.forEach(x=>{const b=el('button','',`${x.name}, ${x.artists[0].name}`);b.style.cssText='display:block;width:100%;margin-top:8px;text-align:left';b.onclick=()=>add(x).catch(fail);$('res').append(b)});
+  if(!j.albums.items.length)$('res').textContent='Nic nie znalazłem. Spróbuj innej nazwy.';
+ }catch(e){fail()}
+};
+async function sync(){
+ try{const j=await api('me/player/recently-played?limit=50');let count=0;
+  j.items.forEach(({track})=>{const a=albums.find(x=>x.sp===track.album.id);if(!a)return;const i=a.ids.indexOf(track.id)+1;if(i&&!a.done.includes(i)){a.done.push(i);count++;persist(a)}});
+  render();say(`Odhaczone nowe utwory: ${count}`);
+ }catch(e){fail()}
+}
+$('sync').onclick=sync;
+(async()=>{
+ const code=new URLSearchParams(location.search).get('code');
+ if(code){history.replaceState(null,'',URI);try{await token({grant_type:'authorization_code',code,redirect_uri:URI,code_verifier:get('ver')})}catch(e){fail()}}
+ logged();if(get('rt')&&get('v2')){const k=document.createElement('script');k.src='https://sdk.scdn.co/spotify-player.js';document.body.append(k)}
+})();
+
+let cache=null,pending=null,sp=null,dev=null,now=null;
+function access(){
+ if(cache&&Date.now()<cache.until)return Promise.resolve(cache.t);
+ return pending||=token({grant_type:'refresh_token',refresh_token:get('rt')}).then(t=>(cache={t,until:Date.now()+3000000},t)).finally(()=>pending=null);
+}
+window.onSpotifyWebPlaybackSDKReady=()=>{
+ sp=new Spotify.Player({name:'Szafa z płytami',getOAuthToken:cb=>access().then(cb),volume:.8});
+ sp.addListener('ready',e=>dev=e.device_id);
+ sp.addListener('not_ready',()=>dev=null);
+ ['initialization_error','authentication_error','account_error','playback_error'].forEach(n=>sp.addListener(n,e=>say('Odtwarzacz: '+e.message)));
+ sp.addListener('player_state_changed',show);
+ sp.connect();
+};
+function show(st){
+ now=st;if(!st)return;const t=st.track_window.current_track;
+ $('dt').textContent=t.name;$('ds').textContent=t.album.name+', '+t.artists.map(x=>x.name).join(', ');
+ $('pp').textContent=st.paused?'Graj':'Pauza';$('deck').classList.toggle('play',!st.paused);
+ $('seek').value=st.position/st.duration*1000;
+}
+async function playAlbum(a){
+ if(!dev)return say('Odtwarzacz jeszcze się ładuje. Jeśli to trwa, połącz Spotify ponownie.');
+ sp.activateElement();$('deck').hidden=false;$('dt').textContent=a.t;$('ds').textContent=a.artist;
+ try{const r=await fetch('https://api.spotify.com/v1/me/player/play?device_id='+dev,{method:'PUT',headers:{Authorization:'Bearer '+await access()},body:JSON.stringify({context_uri:'spotify:album:'+a.sp})});
+  if(!r.ok)throw 0;}catch(e){$('dt').textContent='Nie udało się włączyć. Wróć i spróbuj ponownie.'}
+}
+$('close').onclick=()=>$('deck').hidden=true;
+$('pp').onclick=()=>sp&&sp.togglePlay();
+$('prev').onclick=()=>sp&&sp.previousTrack();
+$('next').onclick=()=>sp&&sp.nextTrack();
+$('seek').onchange=e=>now&&sp.seek(Math.floor(e.target.value/1000*now.duration));
+setInterval(async()=>{
+ if(!sp)return;const st=await sp.getCurrentState();if(!st||st.paused)return;show(st);
+ const id=st.track_window.current_track.id,a=albums.find(x=>x.ids&&x.ids.includes(id));
+ if(a&&st.position>30000){const i=a.ids.indexOf(id)+1;if(!a.done.includes(i)){a.done.push(i);persist(a);render()}}
+},1000);
+</script></body></html>
